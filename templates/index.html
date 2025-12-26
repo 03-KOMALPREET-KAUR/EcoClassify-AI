@@ -1,98 +1,1293 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI-Powered Waste Classification</title>
-    <!-- Load Tailwind CSS for modern styling -->
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Waste Classifier - AI-Powered Sustainability</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Custom font and base styles */
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f0fdf4; /* Light mint green background */
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+      body {
+        font-family: "Inter", sans-serif;
+      }
+
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+      }
+
+      .stat-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      }
+
+      .upload-zone {
+        transition: all 0.3s ease;
+      }
+
+      .upload-zone.drag-over {
+        border-color: #10b981 !important;
+        background-color: #ecfdf5 !important;
+        transform: scale(1.02);
+      }
+
+      .tab-button {
+        transition: all 0.3s ease;
+      }
+
+      .tab-button.active {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
         }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .floating {
+        animation: float 3s ease-in-out infinite;
+      }
+
+      @keyframes pulse-success {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.8;
+        }
+      }
+
+      .pulse-success {
+        animation: pulse-success 2s ease-in-out infinite;
+      }
+
+      .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #10b981;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
     </style>
-</head>
-<body class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-4xl bg-white shadow-2xl rounded-xl p-8 md:p-10 border border-green-100">
-        <header class="text-center mb-8">
-            <h1 class="text-4xl font-bold text-green-700 tracking-tight">
-                ♻️ Smart Waste Classifier
-            </h1>
-            <p class="text-gray-500 mt-2">Upload an item to determine its waste category and disposal method.</p>
-        </header>
-
-        <!-- Image Upload Form -->
-        <form method="post" action="/predict" enctype="multipart/form-data" class="flex flex-col gap-6 items-center p-6 border-2 border-dashed border-green-300 rounded-lg bg-green-50 transition duration-300 hover:border-green-500">
-            <input type="file" name="file" accept="image/*" required class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-100 file:text-green-700 hover:file:bg-green-200 cursor-pointer transition duration-150">
-            <button type="submit" class="w-full md:w-auto px-8 py-3 bg-green-600 text-white font-semibold rounded-full hover:bg-green-700 transition duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50 transform hover:scale-[1.02]">
-                Analyze Item
+  </head>
+  <body
+    class="bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 min-h-screen"
+  >
+    <!-- Navigation -->
+    <nav
+      class="glass-effect shadow-lg sticky top-0 z-50 border-b border-gray-200"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center space-x-3">
+            <div class="text-3xl">♻️</div>
+            <span
+              class="text-xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent"
+            >
+              EcoClassify AI
+            </span>
+          </div>
+          <div class="hidden md:flex space-x-6">
+            <button
+              onclick="showTab('classify')"
+              class="tab-button active px-4 py-2 rounded-lg font-medium"
+              id="tab-classify"
+            >
+              Home
             </button>
-        </form>
-
-        <!-- Error Message Block (Jinja/Flask) -->
-        {% if error %}
-        <div class="mt-8 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg text-center font-medium" role="alert">
-            <span class="font-bold">Classification Error:</span> {{ error }}
+            <button
+              onclick="showTab('history')"
+              class="tab-button px-4 py-2 rounded-lg font-medium text-gray-700 hover:bg-gray-100"
+              id="tab-history"
+            >
+              History
+            </button>
+            <button
+              onclick="showTab('education')"
+              class="tab-button px-4 py-2 rounded-lg font-medium text-gray-700 hover:bg-gray-100"
+              id="tab-education"
+            >
+              Learn
+            </button>
+          </div>
         </div>
-        {% endif %}
+      </div>
+    </nav>
 
-        <!-- Result Block (Jinja/Flask) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Flask Error Messages -->
+      {% if error %}
+      <div
+        class="mb-8 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-lg shadow-md"
+        role="alert"
+      >
+        <div class="flex items-center">
+          <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <span class="font-bold">Error:</span>&nbsp;{{ error }}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Classification Tab -->
+      <div id="classify-tab" class="tab-content">
+        <!-- Hero Section -->
+        <div class="text-center mb-12 floating">
+          <h1 class="text-5xl font-extrabold text-gray-900 mb-4">
+            AI-Powered Waste Classification
+          </h1>
+          <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+            Snap, upload, and discover the smartest disposal method for your
+            waste—helping you make eco-friendly choices effortlessly.
+          </p>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          <div
+            class="stat-card bg-white rounded-2xl p-6 shadow-lg border border-green-200"
+          >
+            <div class="text-green-600 text-3xl mb-2">✅</div>
+            <div class="text-3xl font-bold text-gray-900" id="items-classified">
+              0
+            </div>
+            <div class="text-sm text-gray-600">Items Classified</div>
+          </div>
+          <div
+            class="stat-card bg-white rounded-2xl p-6 shadow-lg border border-green-200"
+          >
+            <div class="text-blue-600 text-3xl mb-2">♻️</div>
+            <div class="text-3xl font-bold text-gray-900" id="recyclable-count">
+              0
+            </div>
+            <div class="text-sm text-gray-600">Recyclable Items</div>
+          </div>
+          <div
+            class="stat-card bg-white rounded-2xl p-6 shadow-lg border border-green-200"
+          >
+            <div class="text-purple-600 text-3xl mb-2">🌿</div>
+            <div
+              class="text-3xl font-bold text-gray-900"
+              id="biodegradable-count"
+            >
+              0
+            </div>
+            <div class="text-sm text-gray-600">Biodegradable Items</div>
+          </div>
+        </div>
+        <!-- Upload Form - Modified for Flask -->
+        <div
+          class="bg-white rounded-3xl shadow-2xl p-8 border-2 border-green-200"
+        >
+          <div class="max-w-3xl mx-auto">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">
+              Upload Waste Item
+            </h2>
+
+            <form
+              method="post"
+              action="/predict"
+              enctype="multipart/form-data"
+              id="upload-form"
+            >
+              <label for="fileInput" style="cursor: pointer; display: block">
+                <div
+                  class="upload-zone border-3 border-dashed border-gray-300 rounded-2xl p-8 text-center"
+                  id="dropzone"
+                >
+                  <input
+                    type="file"
+                    name="file"
+                    id="fileInput"
+                    accept="image/*"
+                    required
+                    style="display: none"
+                  />
+                  <div id="upload-prompt">
+                    <svg
+                      class="mx-auto h-16 w-16 text-gray-400 mb-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                      />
+                    </svg>
+                    <p class="text-lg font-medium text-gray-700 mb-2">
+                      Click to upload or drag and drop
+                    </p>
+                    <p class="text-sm text-gray-500">
+                      PNG, JPG, JPEG format supported
+                    </p>
+                  </div>
+                  <div id="preview-container" style="display: none">
+                    <img
+                      id="preview-image"
+                      class="max-h-64 mx-auto rounded-lg shadow-lg mb-4"
+                      alt="Preview"
+                    />
+                    <button
+                      type="button"
+                      onclick="clearImage(event)"
+                      class="text-red-600 hover:text-red-700 font-medium mt-2"
+                    >
+                      Remove Image
+                    </button>
+                  </div>
+                </div>
+              </label>
+
+              <button
+                type="submit"
+                id="classify-btn"
+                class="w-full mt-6 bg-gradient-to-r from-green-600 to-blue-600 text-white font-bold py-4 px-8 rounded-xl hover:from-green-700 hover:to-blue-700 transform transition hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+                disabled
+              >
+                <span id="btn-text">Analyze Item</span>
+                <div id="btn-loader" class="loader" style="display: none"></div>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Results Section - Flask Template -->
         {% if result %}
-        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-
-            <!-- 1. Image Display (New) -->
-            <div class="md:col-span-1 p-4 bg-gray-50 rounded-lg shadow-inner flex flex-col items-center border border-gray-200">
-                <h3 class="text-xl font-semibold text-gray-600 mb-4 border-b pb-2 w-full text-center">Uploaded Item</h3>
-                <!-- Image source assumes your server sends back a base64 data URL in 'image_data_url' -->
-                <img src="{{ image_data_url }}" alt="Uploaded Waste Item" class="w-full h-auto max-h-64 object-contain rounded-lg border-4 border-green-400 shadow-md">
-                <p class="mt-2 text-sm text-gray-500 italic">This is the item analyzed.</p>
+        <div id="results-section" class="mt-12">
+          <div
+            class="bg-white rounded-3xl shadow-2xl p-8 border-2 border-green-200"
+          >
+            <div class="text-center mb-8">
+              <div
+                class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full mb-4 shadow-lg"
+              >
+                <svg
+                  class="w-10 h-10 text-white"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+              <h2
+                class="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent"
+              >
+                Classification Complete!
+              </h2>
+              <p class="text-gray-600 mt-2">
+                Your waste item has been successfully analyzed
+              </p>
             </div>
 
-            <!-- 2. Classification Details -->
-            <div class="md:col-span-2 p-6 bg-green-50 border-l-4 border-green-500 rounded-lg shadow-xl">
-                <h2 class="text-2xl font-bold text-green-800 mb-4 flex items-center">
-                    <svg class="w-6 h-6 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 4.016A11.955 11.955 0 0012 21.056c3.195-2.261 5.923-4.903 8.618-7.984z"></path></svg>
-                    Classification Summary
-                </h2>
-                <div class="space-y-3 text-gray-700">
-                    <p class="text-lg">
-                        <span class="font-bold text-green-700">Predicted Waste Type:</span>
-                        <span class="bg-green-200 px-3 py-1 rounded-full ml-2 inline-block font-mono text-green-900 border border-green-300 shadow-sm">{{ result.waste_type }}</span>
-                    </p>
-                    <p>
-                        <span class="font-bold text-gray-600">Biodegradability:</span> <span class="text-blue-600">{{ result.bio_non_bio }}</span>
-                    </p>
-                    <p>
-                        <span class="font-bold text-gray-600">Confidence Score:</span>
-                        <span class="text-blue-700 font-semibold">{{ result.confidence }}</span>
-                    </p>
-                </div>
-                
-                <h3 class="text-xl font-bold text-blue-700 mt-6 pt-4 border-t border-green-300 flex items-center">
-                    <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                    Disposal Guidance
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <!-- Analyzed Item -->
+              <div
+                class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border-2 border-green-300 shadow-md"
+              >
+                <h3
+                  class="text-lg font-semibold text-gray-700 mb-4 text-center"
+                >
+                  Analyzed Item
                 </h3>
-                <div class="space-y-3 mt-3 text-gray-700">
-                    <p>
-                        <span class="font-bold text-gray-600">Reusable:</span> {{ result.reusable }}
-                    </p>
-                    <p>
-                        <span class="font-bold text-gray-600">Recyclable:</span> {{ result.recyclable }}
-                    </p>
-                    <p class="p-4 bg-white border border-blue-200 rounded-lg shadow-sm">
-                        <span class="font-bold text-blue-800">Instructions:</span> {{ result.disposal }}
-                    </p>
+                {% if image_data_url %}
+                <div class="relative">
+                  <img
+                    src="{{ image_data_url }}"
+                    class="w-full h-80 object-contain rounded-xl shadow-lg"
+                    alt="Classified waste item"
+                  />
                 </div>
-            </div>
-        </div>
-        {% endif %}
+                {% endif %}
+              </div>
 
-        <footer class="mt-10 text-center text-sm text-gray-400 border-t pt-4">
-            <p>AI Model Integration for Sustainable Waste Management.</p>
-        </footer>
+              <div
+                class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border-2 border-green-300 shadow-md"
+              >
+                <div class="text-center mb-4">
+                  <h3 class="text-lg font-bold text-gray-800 mb-3">
+                    Waste Category
+                  </h3>
+                  <span
+                    id="predicted-waste"
+                    class="inline-block px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-full font-bold text-xl shadow-lg"
+                  >
+                    {{ result.waste_type }}
+                  </span>
+                </div>
+
+                <div class="space-y-3 mt-4">
+                  <div
+                    class="bg-white rounded-lg p-3 flex justify-between items-center shadow-sm border border-green-100"
+                  >
+                    <span class="text-gray-700 font-medium"
+                      >🎯 Confidence:</span
+                    >
+                    <span
+                      id="confidence-score"
+                      class="text-green-600 font-bold text-lg"
+                      >{{ result.confidence }}</span
+                    >
+                  </div>
+                  <div
+                    class="bg-white rounded-lg p-3 flex justify-between items-center shadow-sm border border-green-100"
+                  >
+                    <span class="text-gray-700 font-medium">📄 Category:</span>
+                    <span
+                      id="bio-status"
+                      class="font-bold {% if result.bio_non_bio == 'Biodegradable' %}text-green-600{% else %}text-gray-600{% endif %}"
+                      >{{ result.bio_non_bio }}</span
+                    >
+                  </div>
+                  <div
+                    class="bg-white rounded-lg p-3 flex justify-between items-center shadow-sm border border-green-100"
+                  >
+                    <span class="text-gray-700 font-medium"
+                      >♻️ Recyclable:</span
+                    >
+                    <span
+                      id="recyclable-status"
+                      class="font-bold {% if result.recyclable == 'Yes' %}text-green-600{% else %}text-gray-600{% endif %}"
+                      >{{ result.recyclable }}</span
+                    >
+                  </div>
+                  <div
+                    class="bg-white rounded-lg p-3 flex justify-between items-center shadow-sm border border-green-100"
+                  >
+                    <span class="text-gray-700 font-medium">🔁 Reusable:</span>
+                    <span
+                      class="font-bold {% if result.reusable == 'Yes' %}text-green-600{% else %}text-gray-600{% endif %}"
+                      >{{ result.reusable }}</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border-2 border-green-300 shadow-md mb-6"
+            >
+              <div class="flex items-center mb-4">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-green-600 to-emerald-600 rounded-xl flex items-center justify-center mr-3 shadow-lg"
+                >
+                  <svg
+                    class="w-6 h-6 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">
+                  Disposal Instructions
+                </h3>
+              </div>
+              <div
+                class="bg-white rounded-lg p-4 shadow-sm border border-green-100"
+              >
+                <p class="text-gray-700 leading-relaxed text-base">
+                  {{ result.disposal }}
+                </p>
+              </div>
+            </div>
+            <button
+              onclick="saveCurrentToHistory()"
+              class="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold py-4 px-6 rounded-xl hover:from-green-700 hover:to-emerald-700 transform transition hover:scale-105 shadow-lg flex items-center justify-center border-2 border-green-400"
+            >
+              <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V6h5a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2h5v5.586l-1.293-1.293zM9 4a1 1 0 012 0v2H9V4z"
+                />
+              </svg>
+              Save to History
+            </button>
+          </div>
+          <!-- Quick Actions -->
+          <div class="mt-8 text-center">
+            <a
+              href="/"
+              class="inline-block bg-white text-green-600 font-bold py-4 px-8 rounded-xl hover:bg-gray-50 transform transition hover:scale-105 shadow-lg border-2 border-green-600"
+            >
+              ← Classify Another Item
+            </a>
+          </div>
+        </div>
+
+        <script>
+          // Save current result to history
+          const currentResult = {
+              waste_type: "{{ result.waste_type }}",
+              confidence: "{{ result.confidence }}",
+              bio_non_bio: "{{ result.bio_non_bio }}",
+              recyclable: "{{ result.recyclable }}",
+              reusable: "{{ result.reusable }}",
+              disposal: "{{ result.disposal }}",
+              {% if image_data_url %}
+              image: "{{ image_data_url }}",
+              {% endif %}
+              timestamp: new Date().toISOString()
+          };
+
+          // Auto-save to history
+          try {
+              let history = JSON.parse(localStorage.getItem('wasteHistory') || '[]');
+              history.unshift(currentResult);
+              if (history.length > 50) history = history.slice(0, 50);
+              localStorage.setItem('wasteHistory', JSON.stringify(history));
+          } catch(e) {
+              console.error('Error saving to history:', e);
+          }
+
+          // Update stats
+          updateStatsFromStorage();
+
+          // Scroll to results
+          setTimeout(() => {
+              document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 100);
+        </script>
+        {% endif %}
+      </div>
+
+      <!-- History Tab -->
+      <div id="history-tab" class="tab-content hidden">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
+          <div class="flex justify-between items-center mb-8">
+            <h2 class="text-3xl font-bold text-gray-900">
+              Classification History
+            </h2>
+            <button
+              onclick="clearHistory()"
+              class="text-red-600 hover:text-red-700 font-medium px-4 py-2 border border-red-600 rounded-lg hover:bg-red-50 transition"
+            >
+              Clear All
+            </button>
+          </div>
+          <div id="history-list" class="space-y-4">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Education Tab -->
+      <div id="education-tab" class="tab-content hidden">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
+          <h2 class="text-3xl font-bold text-gray-900 mb-4">
+            Learn About Waste Management
+          </h2>
+          <p class="text-gray-600 text-lg mb-8">
+            Understanding proper waste disposal is crucial for environmental
+            sustainability. Click on each card to learn more.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <!-- Recycling Guide Card -->
+            <div
+              class="bg-gradient-to-br from-teal-50 to-cyan-100 rounded-2xl p-6 border-2 border-teal-300 hover:shadow-2xl transition transform hover:scale-105 cursor-pointer"
+              onclick="toggleEducationContent('recycling')"
+            >
+              <div
+                class="w-16 h-16 bg-teal-600 rounded-xl flex items-center justify-center text-white text-3xl mb-4 shadow-lg"
+              >
+                ♻️
+              </div>
+              <h3 class="text-2xl font-bold text-gray-900 mb-3">
+                Recycling Guide
+              </h3>
+              <p class="text-gray-700 mb-4 leading-relaxed">
+                Master the art of recycling by learning what materials can be
+                transformed into new products.
+              </p>
+              <div
+                id="recycling-content"
+                class="hidden mt-4 pt-4 border-t border-teal-300"
+              >
+                <p class="text-gray-700 text-sm leading-relaxed mb-4">
+                  Recycling helps conserve natural resources, reduce landfill
+                  waste, and save energy. By properly sorting recyclable
+                  materials, we can significantly lower pollution and reduce the
+                  demand for raw material extraction.
+                </p>
+
+                <p class="text-gray-700 text-sm leading-relaxed mb-4">
+                  Common recyclable items include paper, cardboard, glass
+                  bottles, metal cans, and certain types of plastic. However,
+                  improper recycling—such as mixing dirty or contaminated items—
+                  can cause entire batches to be rejected.
+                </p>
+
+                <ul class="text-sm text-gray-800 space-y-3">
+                  <li class="flex items-start">
+                    <span class="text-teal-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Clean materials:</strong> Rinse containers to
+                      remove food residue before recycling.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-teal-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Remove contaminants:</strong> Separate caps,
+                      labels, and non-recyclable parts.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-teal-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Know your numbers:</strong> Plastic recycling
+                      codes (#1-7) indicate recyclability.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-teal-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Flatten cardboard:</strong> Break down boxes to
+                      save space in recycling bins.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-teal-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Check local rules:</strong> Recycling programs
+                      vary by location—verify what's accepted.</span
+                    >
+                  </li>
+                </ul>
+              </div>
+              <button
+                class="mt-4 text-teal-700 font-semibold hover:text-teal-800"
+                onclick="event.stopPropagation(); toggleEducationContent('recycling')"
+              >
+                <span id="recycling-toggle">Read More ↓</span>
+              </button>
+            </div>
+
+            <!-- Composting Card -->
+            <div
+              class="bg-gradient-to-br from-lime-50 to-green-100 rounded-2xl p-6 border-2 border-lime-300 hover:shadow-2xl transition transform hover:scale-105 cursor-pointer"
+              onclick="toggleEducationContent('composting')"
+            >
+              <div
+                class="w-16 h-16 bg-lime-600 rounded-xl flex items-center justify-center text-white text-3xl mb-4 shadow-lg"
+              >
+                🌱
+              </div>
+              <h3 class="text-2xl font-bold text-gray-900 mb-3">
+                Composting Basics
+              </h3>
+              <p class="text-gray-700 mb-4 leading-relaxed">
+                Transform organic waste into nutrient-rich compost that enriches
+                soil naturally.
+              </p>
+              <div
+                id="composting-content"
+                class="hidden mt-4 pt-4 border-t border-lime-300"
+              >
+                <p class="text-gray-700 text-sm leading-relaxed mb-4">
+                  Composting is a natural process that turns organic waste into
+                  nutrient-rich soil. It reduces the amount of waste sent to
+                  landfills and lowers greenhouse gas emissions.
+                </p>
+
+                <p class="text-gray-700 text-sm leading-relaxed mb-4">
+                  Food scraps, garden waste, and biodegradable materials can all
+                  be composted at home or through community composting programs,
+                  creating a sustainable waste cycle.
+                </p>
+
+                <ul class="text-sm text-gray-800 space-y-3">
+                  <li class="flex items-start">
+                    <span class="text-lime-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Green materials:</strong> Add nitrogen-rich items
+                      like fruit scraps, vegetables, and grass clippings.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-lime-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Brown materials:</strong> Include carbon-rich
+                      items like dry leaves, cardboard, and paper.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-lime-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Moisture balance:</strong> Keep compost as damp
+                      as a wrung-out sponge—not too wet or dry.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-lime-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Turn regularly:</strong> Aerate your pile every
+                      1-2 weeks to speed decomposition.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-lime-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Avoid meat & dairy:</strong> These attract pests
+                      and slow the composting process.</span
+                    >
+                  </li>
+                </ul>
+              </div>
+              <button
+                class="mt-4 text-lime-700 font-semibold hover:text-lime-800"
+                onclick="event.stopPropagation(); toggleEducationContent('composting')"
+              >
+                <span id="composting-toggle">Read More ↓</span>
+              </button>
+            </div>
+
+            <!-- Reduce & Reuse Card -->
+            <div
+              class="bg-gradient-to-br from-amber-50 to-yellow-100 rounded-2xl p-6 border-2 border-amber-300 hover:shadow-2xl transition transform hover:scale-105 cursor-pointer"
+              onclick="toggleEducationContent('reduce')"
+            >
+              <div
+                class="w-16 h-16 bg-amber-600 rounded-xl flex items-center justify-center text-white text-3xl mb-4 shadow-lg"
+              >
+                🔄
+              </div>
+              <h3 class="text-2xl font-bold text-gray-900 mb-3">
+                Reduce & Reuse
+              </h3>
+              <p class="text-gray-700 mb-4 leading-relaxed">
+                The most effective strategy is preventing waste through
+                conscious consumption.
+              </p>
+              <div
+                id="reduce-content"
+                class="hidden mt-4 pt-4 border-t border-amber-300"
+              >
+                <p class="text-gray-700 text-sm leading-relaxed mb-4">
+                  Reducing waste at the source is the most effective way to
+                  protect the environment. Every product we refuse, reduce, or
+                  reuse lowers pollution and resource consumption.
+                </p>
+
+                <p class="text-gray-700 text-sm leading-relaxed mb-4">
+                  Reusing items extends their lifespan and minimizes the need
+                  for new manufacturing, which saves energy, water, and raw
+                  materials while reducing carbon emissions.
+                </p>
+                <ul class="text-sm text-gray-800 space-y-3">
+                  <li class="flex items-start">
+                    <span class="text-amber-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Reusable bags:</strong> Carry cloth bags to
+                      eliminate single-use plastic bags.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-amber-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Repair first:</strong> Fix broken items instead
+                      of immediately replacing them.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-amber-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Buy bulk:</strong> Purchase items in larger
+                      quantities to reduce packaging waste.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-amber-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Digital documents:</strong> Opt for electronic
+                      bills and receipts to save paper.</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <span class="text-amber-600 mr-2 text-lg">•</span
+                    ><span
+                      ><strong>Donate items:</strong> Give usable items to
+                      charity instead of discarding them.</span
+                    >
+                  </li>
+                </ul>
+              </div>
+              <button
+                class="mt-4 text-amber-700 font-semibold hover:text-amber-800"
+                onclick="event.stopPropagation(); toggleEducationContent('reduce')"
+              >
+                <span id="reduce-toggle">Read More ↓</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Waste Categories Reference -->
+          <div
+            class="bg-gradient-to-r from-sky-50 to-blue-50 rounded-2xl p-8 border-2 border-sky-300"
+          >
+            <h3 class="text-2xl font-bold text-gray-900 mb-6">
+              Waste Categories Reference Guide
+            </h3>
+            <p class="text-gray-700 mb-6 leading-relaxed">
+              Understanding waste categories helps you make informed disposal
+              decisions. Our AI can identify these 12 common waste types:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div
+                class="bg-white p-5 rounded-xl shadow-md border-l-4 border-teal-500 hover:shadow-lg transition"
+              >
+                <h4
+                  class="font-bold text-teal-700 mb-2 text-lg flex items-center"
+                >
+                  <span class="mr-2">♻️</span> Plastic
+                </h4>
+                <p class="text-sm text-gray-700 mb-2">
+                  Bottles, containers, packaging materials
+                </p>
+                <span
+                  class="text-xs bg-teal-100 text-teal-800 px-2 py-1 rounded-full"
+                  >Recyclable</span
+                >
+              </div>
+              <div
+                class="bg-white p-5 rounded-xl shadow-md border-l-4 border-cyan-500 hover:shadow-lg transition"
+              >
+                <h4
+                  class="font-bold text-cyan-700 mb-2 text-lg flex items-center"
+                >
+                  <span class="mr-2">⚙️</span> Metal
+                </h4>
+                <p class="text-sm text-gray-700 mb-2">
+                  Cans, foil, scrap metal items
+                </p>
+                <span
+                  class="text-xs bg-cyan-100 text-cyan-800 px-2 py-1 rounded-full"
+                  >Recyclable</span
+                >
+              </div>
+              <div
+                class="bg-white p-5 rounded-xl shadow-md border-l-4 border-sky-500 hover:shadow-lg transition"
+              >
+                <h4
+                  class="font-bold text-sky-700 mb-2 text-lg flex items-center"
+                >
+                  <span class="mr-2">🍾</span> Glass
+                </h4>
+                <p class="text-sm text-gray-700 mb-2">
+                  Bottles, jars (green, brown, white)
+                </p>
+                <span
+                  class="text-xs bg-sky-100 text-sky-800 px-2 py-1 rounded-full"
+                  >Recyclable</span
+                >
+              </div>
+              <div
+                class="bg-white p-5 rounded-xl shadow-md border-l-4 border-amber-500 hover:shadow-lg transition"
+              >
+                <h4
+                  class="font-bold text-amber-700 mb-2 text-lg flex items-center"
+                >
+                  <span class="mr-2">📄</span> Paper
+                </h4>
+                <p class="text-sm text-gray-700 mb-2">
+                  Newspapers, magazines, office paper
+                </p>
+                <span
+                  class="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full"
+                  >Biodegradable & Recyclable</span
+                >
+              </div>
+              <div
+                class="bg-white p-5 rounded-xl shadow-md border-l-4 border-orange-500 hover:shadow-lg transition"
+              >
+                <h4
+                  class="font-bold text-orange-700 mb-2 text-lg flex items-center"
+                >
+                  <span class="mr-2">📦</span> Cardboard
+                </h4>
+                <p class="text-sm text-gray-700 mb-2">
+                  Boxes, packaging, corrugated materials
+                </p>
+                <span
+                  class="text-xs bg-orange-100 text-orange-800 px-2 py-1 rounded-full"
+                  >Biodegradable & Recyclable</span
+                >
+              </div>
+              <div
+                class="bg-white p-5 rounded-xl shadow-md border-l-4 border-lime-600 hover:shadow-lg transition"
+              >
+                <h4
+                  class="font-bold text-lime-800 mb-2 text-lg flex items-center"
+                >
+                  <span class="mr-2">🍃</span> Biological
+                </h4>
+                <p class="text-sm text-gray-700 mb-2">
+                  Food waste, organic materials
+                </p>
+                <span
+                  class="text-xs bg-lime-100 text-lime-900 px-2 py-1 rounded-full"
+                  >Compostable</span
+                >
+              </div>
+              <div
+                class="bg-white p-5 rounded-xl shadow-md border-l-4 border-emerald-500 hover:shadow-lg transition"
+              >
+                <h4
+                  class="font-bold text-emerald-700 mb-2 text-lg flex items-center"
+                >
+                  <span class="mr-2">👕</span> Clothes
+                </h4>
+                <p class="text-sm text-gray-700 mb-2">
+                  Textiles, fabrics, garments
+                </p>
+                <span
+                  class="text-xs bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full"
+                  >Reusable</span
+                >
+              </div>
+              <div
+                class="bg-white p-5 rounded-xl shadow-md border-l-4 border-rose-500 hover:shadow-lg transition"
+              >
+                <h4
+                  class="font-bold text-rose-700 mb-2 text-lg flex items-center"
+                >
+                  <span class="mr-2">👢</span> Shoes
+                </h4>
+                <p class="text-sm text-gray-700 mb-2">Footwear of all types</p>
+                <span
+                  class="text-xs bg-rose-100 text-rose-800 px-2 py-1 rounded-full"
+                  >Reusable/Recyclable</span
+                >
+              </div>
+              <div
+                class="bg-white p-5 rounded-xl shadow-md border-l-4 border-red-500 hover:shadow-lg transition"
+              >
+                <h4
+                  class="font-bold text-red-700 mb-2 text-lg flex items-center"
+                >
+                  <span class="mr-2">🔋</span> Battery
+                </h4>
+                <p class="text-sm text-gray-700 mb-2">All types of batteries</p>
+                <span
+                  class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full"
+                  >Special Disposal</span
+                >
+              </div>
+              <div
+                class="bg-white p-5 rounded-xl shadow-md border-l-4 border-gray-500 hover:shadow-lg transition"
+              >
+                <h4
+                  class="font-bold text-gray-700 mb-2 text-lg flex items-center"
+                >
+                  <span class="mr-2">🗑️</span> Trash
+                </h4>
+                <p class="text-sm text-gray-700 mb-2">
+                  General non-recyclable waste
+                </p>
+                <span
+                  class="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded-full"
+                  >Landfill</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Tips Section -->
+          <div
+            class="mt-8 bg-gradient-to-r from-violet-50 to-purple-50 rounded-2xl p-8 border-2 border-violet-300"
+          >
+            <h3 class="text-2xl font-bold text-gray-900 mb-4">
+              💡 Quick Tips for Everyday Sustainability
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white rounded-lg p-4 shadow-sm">
+                <p class="font-bold text-violet-700 mb-1">🛍️ Smart Shopping</p>
+                <p class="text-sm text-gray-700">
+                  Bring reusable bags and choose products with minimal packaging
+                </p>
+              </div>
+              <div class="bg-white rounded-lg p-4 shadow-sm">
+                <p class="font-bold text-violet-700 mb-1">
+                  💧 Reduce Water Waste
+                </p>
+                <p class="text-sm text-gray-700">
+                  Use refillable bottles and containers instead of single-use
+                  items
+                </p>
+              </div>
+              <div class="bg-white rounded-lg p-4 shadow-sm">
+                <p class="font-bold text-violet-700 mb-1">📱 Go Digital</p>
+                <p class="text-sm text-gray-700">
+                  Opt for electronic bills and documents to reduce paper waste
+                </p>
+              </div>
+              <div class="bg-white rounded-lg p-4 shadow-sm">
+                <p class="font-bold text-violet-700 mb-1">🎁 Creative Reuse</p>
+                <p class="text-sm text-gray-700">
+                  Repurpose containers and materials for storage or crafts
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-</body>
+
+    <!-- Footer -->
+    <footer class="mt-16 pb-8 text-center text-sm text-gray-500">
+      <p>AI Model Integration for Sustainable Waste Management</p>
+      <p class="mt-2">(Developed by Komalpreet Kaur)</p>
+    </footer>
+    <script>
+      // Initialize stats from localStorage
+      function updateStatsFromStorage() {
+        try {
+          const history = JSON.parse(
+            localStorage.getItem("wasteHistory") || "[]"
+          );
+          const total = history.length;
+          const recyclable = history.filter(
+            (h) => h.recyclable === "Yes"
+          ).length;
+          const biodegradable = history.filter(
+            (h) => h.bio_non_bio === "Biodegradable"
+          ).length;
+
+          // Calculate average confidence
+          let avgConf = 0;
+          if (total > 0) {
+            const confSum = history.reduce((sum, h) => {
+              const conf = parseFloat(h.confidence.replace("%", ""));
+              return sum + conf;
+            }, 0);
+            avgConf = (confSum / total).toFixed(1);
+          }
+
+          document.getElementById("items-classified").textContent = total;
+          document.getElementById("recyclable-count").textContent = recyclable;
+          document.getElementById("biodegradable-count").textContent =
+            biodegradable;
+        } catch (e) {
+          console.error("Error updating stats:", e);
+        }
+      }
+      function displayHistory() {
+        try {
+          const history = JSON.parse(
+            localStorage.getItem("wasteHistory") || "[]"
+          );
+          const historyList = document.getElementById("history-list");
+
+          if (history.length === 0) {
+            historyList.innerHTML = `
+                        <div class="text-center text-gray-500 py-12">
+                            <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <p class="text-lg">No classification history yet</p>
+                            <p class="text-sm">Start classifying items to see them here</p>
+                        </div>
+                    `;
+            return;
+          }
+
+          historyList.innerHTML = history
+            .map(
+              (item, index) => `
+                    <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-xl border border-gray-200 hover:shadow-md transition">
+                        ${
+                          item.image
+                            ? `<img src="${item.image}" class="w-24 h-24 object-cover rounded-lg border-2 border-green-400">`
+                            : '<div class="w-24 h-24 bg-gray-200 rounded-lg flex items-center justify-center text-gray-400">No Image</div>'
+                        }
+                        <div class="flex-1">
+                            <h4 class="font-bold text-gray-900 text-lg">${
+                              item.waste_type
+                            }</h4>
+                            <p class="text-sm text-gray-600">${new Date(
+                              item.timestamp
+                            ).toLocaleString()}</p>
+                            <div class="flex gap-4 mt-2 text-sm">
+                                <span class="text-blue-600 font-medium">Confidence: ${
+                                  item.confidence
+                                }</span>
+                                <span class="${
+                                  item.bio_non_bio === "Biodegradable"
+                                    ? "text-green-600"
+                                    : "text-gray-600"
+                                } font-medium">${item.bio_non_bio}</span>
+                                <span class="${
+                                  item.recyclable === "Yes"
+                                    ? "text-green-600"
+                                    : "text-gray-600"
+                                } font-medium">♻️ ${item.recyclable}</span>
+                            </div>
+                        </div>
+                        <button onclick="deleteHistoryItem(${index})" class="text-red-600 hover:text-red-700 p-2 hover:bg-red-50 rounded-lg transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                `
+            )
+            .join("");
+        } catch (e) {
+          console.error("Error displaying history:", e);
+        }
+      }
+
+      function deleteHistoryItem(index) {
+        if (confirm("Delete this item from history?")) {
+          try {
+            let history = JSON.parse(
+              localStorage.getItem("wasteHistory") || "[]"
+            );
+            history.splice(index, 1);
+            localStorage.setItem("wasteHistory", JSON.stringify(history));
+            displayHistory();
+            updateStatsFromStorage();
+          } catch (e) {
+            console.error("Error deleting history item:", e);
+          }
+        }
+      }
+
+      function clearHistory() {
+        if (
+          confirm(
+            "Are you sure you want to clear all history? This cannot be undone."
+          )
+        ) {
+          try {
+            localStorage.removeItem("wasteHistory");
+            displayHistory();
+            updateStatsFromStorage();
+          } catch (e) {
+            console.error("Error clearing history:", e);
+          }
+        }
+      }
+
+      function saveCurrentToHistory() {
+        alert("✓ Successfully saved to history!");
+      }
+
+      // Dropzone and file handling
+      const dropzone = document.getElementById("dropzone");
+      const fileInput = document.getElementById("fileInput");
+      const form = document.getElementById("upload-form");
+
+      // File input change handler - MAIN UPLOAD METHOD
+      fileInput.addEventListener("change", function (event) {
+        console.log("File input changed");
+        console.log("Files:", event.target.files);
+        handleFileSelect(event);
+      });
+
+      // Drag and drop handlers
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add("drag-over");
+      });
+
+      dropzone.addEventListener("dragleave", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove("drag-over");
+      });
+
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove("drag-over");
+
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          const file = files[0];
+          if (file.type.startsWith("image/")) {
+            // Create a new FileList-like object
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            fileInput.files = dataTransfer.files;
+
+            handleFileSelect({ target: { files: [file] } });
+          } else {
+            alert("Please upload an image file (PNG, JPG, JPEG)");
+          }
+        }
+      });
+
+      function handleFileSelect(event) {
+        const file = event.target.files[0];
+        console.log("Handling file:", file);
+
+        if (file) {
+          // Validate file type
+          if (!file.type.startsWith("image/")) {
+            alert("Please upload an image file (PNG, JPG, JPEG)");
+            fileInput.value = "";
+            return;
+          }
+
+          // Validate file size (10MB)
+          if (file.size > 10 * 1024 * 1024) {
+            alert("File size must be less than 10MB");
+            fileInput.value = "";
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            console.log("File loaded successfully");
+            const previewImg = document.getElementById("preview-image");
+            const uploadPrompt = document.getElementById("upload-prompt");
+            const previewContainer =
+              document.getElementById("preview-container");
+            const classifyBtn = document.getElementById("classify-btn");
+
+            previewImg.src = e.target.result;
+            uploadPrompt.style.display = "none";
+            previewContainer.style.display = "block";
+            classifyBtn.disabled = false;
+
+            console.log("Preview displayed, button enabled");
+          };
+          reader.onerror = (e) => {
+            console.error("FileReader error:", e);
+            alert("Error reading file. Please try again.");
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+
+      function clearImage(event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        fileInput.value = "";
+        document.getElementById("upload-prompt").style.display = "block";
+        document.getElementById("preview-container").style.display = "none";
+        document.getElementById("classify-btn").disabled = true;
+      }
+
+      // Form submission with loading state
+      form.addEventListener("submit", (e) => {
+        const files = fileInput.files;
+        if (!files || files.length === 0) {
+          e.preventDefault();
+          alert("Please select an image file first");
+          return false;
+        }
+
+        const btn = document.getElementById("classify-btn");
+        const btnText = document.getElementById("btn-text");
+        const btnLoader = document.getElementById("btn-loader");
+
+        btn.disabled = true;
+        btnText.style.display = "none";
+        btnLoader.style.display = "inline-block";
+      });
+
+      // Tab navigation
+      function showTab(tabName) {
+        // Hide all tabs
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((tab) => tab.classList.add("hidden"));
+        document.querySelectorAll(".tab-button").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+
+        // Show selected tab
+        document.getElementById(tabName + "-tab").classList.remove("hidden");
+        document.getElementById("tab-" + tabName).classList.add("active");
+
+        // Load history if history tab
+        if (tabName === "history") {
+          displayHistory();
+        }
+      }
+
+      // Initialize on page load
+      window.addEventListener("DOMContentLoaded", () => {
+        updateStatsFromStorage();
+        displayHistory();
+      });
+    </script>
+    <script>
+  function toggleEducationContent(type) {
+    const content = document.getElementById(type + '-content');
+    const toggleText = document.getElementById(type + '-toggle');
+
+    if (!content || !toggleText) return;
+
+    const isHidden = content.classList.contains('hidden');
+
+    // Close all other cards (optional but clean UX)
+    ['recycling', 'composting', 'reduce'].forEach(t => {
+      const c = document.getElementById(t + '-content');
+      const txt = document.getElementById(t + '-toggle');
+      if (c && txt) {
+        c.classList.add('hidden');
+        txt.textContent = 'Read More ↓';
+      }
+    });
+
+    // Open selected card
+    if (isHidden) {
+      content.classList.remove('hidden');
+      toggleText.textContent = 'Read Less ↑';
+    }
+  }
+</script>
+
+  </body>
 </html>
