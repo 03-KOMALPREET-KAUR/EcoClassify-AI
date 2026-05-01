@@ -19,3 +19,5 @@ Key Features:
 ✅ User-friendly Web Interface
 
 ✅ Scalable for smart dustbins, mobile apps, and municipal systems
+
+<img width="1798" height="907" alt="image" src="https://github.com/user-attachments/assets/f8cc75e8-386b-419d-9878-4456d8f369d7" />
